@@ -44,6 +44,8 @@ INSTALLED_APPS = [
 
     # Our LMS applications
     "users",
+    # Add this inside INSTALLED_APPS
+    "courses",
 ]
 
 MIDDLEWARE = [
