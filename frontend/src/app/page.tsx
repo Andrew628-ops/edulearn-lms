@@ -1,5 +1,6 @@
 
 import { Suspense } from "react";
+import CourseCard from "@/components/CourseCard";
 
 type Course = {
   id: number;
@@ -35,26 +36,18 @@ async function CourseList() {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      {courses.map((course) => (
-        <article
-          key={course.id}
-          className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-        >
-          <h3 className="text-xl font-semibold">
-            {course.title}
-          </h3>
+    
+<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+  {courses.map((course) => (
+    <CourseCard
+      key={course.id}
+      title={course.title}
+      description={course.description}
+      instructor={course.instructor}
+    />
+  ))}
+</div>
 
-          <p className="mt-3 text-slate-600">
-            {course.description}
-          </p>
-
-          <p className="mt-4 text-sm text-slate-500">
-            Instructor: {course.instructor}
-          </p>
-        </article>
-      ))}
-    </div>
   );
 }
 
