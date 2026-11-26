@@ -1,0 +1,19 @@
+
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local database
+db.sqlite3
+db.sqlite3-journal
+
+# Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+
+# Local secrets
+.env
+.env.local
