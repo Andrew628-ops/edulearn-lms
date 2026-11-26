@@ -53,6 +53,7 @@ async function CourseList() {
           title={course.title}
           description={course.description}
           instructor={course.instructor}
+          slug={course.slug}
         />
       ))}
     </div>
