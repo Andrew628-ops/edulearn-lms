@@ -5,7 +5,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Course
+from .models import Course, Module, Lesson, Enrollment
 
 
 class CourseAPITests(APITestCase):
@@ -184,3 +184,147 @@ class CourseAPITests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
 
+
+    def test_course_detail_shows_curriculum_preview(self):
+        module = Module.objects.create(
+            course=self.published_course,
+            title="Introduction to Python",
+            position=1,
+        )
+
+        Lesson.objects.create(
+            module=module,
+            title="What is Python?",
+            content="Private lesson content",
+            video_url="https://example.com/video",
+            position=1,
+        )
+
+        url = reverse(
+            "course-detail",
+            kwargs={"slug": "python-for-beginners"},
+        )
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+
+        lessons = response.data["modules"][0]["lessons"]
+        self.assertEqual(lessons[0]["title"], "What is Python?")
+        self.assertNotIn("content", lessons[0])
+        self.assertNotIn("video_url", lessons[0])
+
+    def test_anonymous_user_cannot_enroll(self):
+        url = reverse(
+            "course-enroll",
+            kwargs={"slug": "python-for-beginners"},
+        )
+
+        response = self.client.post(url)
+
+        self.assertIn(response.status_code, [401, 403])
+        self.assertEqual(Enrollment.objects.count(), 0)
+
+    def test_student_can_enroll(self):
+        User = get_user_model()
+
+        student = User.objects.create_user(
+            username="student_enroll",
+            role=User.Role.STUDENT,
+        )
+
+        self.client.force_authenticate(user=student)
+
+        url = reverse(
+            "course-enroll",
+            kwargs={"slug": "python-for-beginners"},
+        )
+
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(
+            Enrollment.objects.filter(
+                student=student,
+                course=self.published_course,
+            ).exists()
+        )
+
+    def test_duplicate_enrollment_is_prevented(self):
+        User = get_user_model()
+
+        student = User.objects.create_user(
+            username="student_duplicate",
+            role=User.Role.STUDENT,
+        )
+
+        self.client.force_authenticate(user=student)
+
+        url = reverse(
+            "course-enroll",
+            kwargs={"slug": "python-for-beginners"},
+        )
+
+        first = self.client.post(url)
+        second = self.client.post(url)
+
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(Enrollment.objects.count(), 1)
+
+    def test_instructor_cannot_enroll(self):
+        self.client.force_authenticate(
+            user=self.instructor
+        )
+
+        url = reverse(
+            "course-enroll",
+            kwargs={"slug": "python-for-beginners"},
+        )
+
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Enrollment.objects.count(), 0)
+
+    def test_student_cannot_enroll_in_draft(self):
+        User = get_user_model()
+
+        student = User.objects.create_user(
+            username="student_draft",
+            role=User.Role.STUDENT,
+        )
+
+        self.client.force_authenticate(user=student)
+
+        url = reverse(
+            "course-enroll",
+            kwargs={"slug": "advanced-django"},
+        )
+
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_student_can_check_enrollment_status(self):
+        User = get_user_model()
+
+        student = User.objects.create_user(
+            username="student_status",
+            role=User.Role.STUDENT,
+        )
+
+        self.client.force_authenticate(user=student)
+
+        url = reverse(
+            "course-enroll",
+            kwargs={"slug": "python-for-beginners"},
+        )
+
+        before = self.client.get(url)
+        self.assertFalse(before.data["enrolled"])
+
+        self.client.post(url)
+
+        after = self.client.get(url)
+        self.assertTrue(after.data["enrolled"])
