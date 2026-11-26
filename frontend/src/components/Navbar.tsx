@@ -31,6 +31,22 @@ export default function Navbar() {
           >
             Why EduLearn
           </Link>
+            
+            
+          <Link
+            href="/login"
+            className="text-sm font-medium text-slate-700 hover:text-indigo-700"
+          >
+            Login
+          </Link>
+            
+          <Link
+            href="/register"
+            className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800"
+          >
+            Sign Up
+          </Link>
+
         </div>
       </nav>
     </header>
