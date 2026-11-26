@@ -1,14 +1,16 @@
-
+import Link from "next/link";
 type CourseCardProps = {
   title: string;
   description: string;
   instructor: string;
+  slug: string;
 };
 
 export default function CourseCard({
   title,
   description,
   instructor,
+  slug,
 }: CourseCardProps) {
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-lg">
@@ -37,6 +39,14 @@ export default function CourseCard({
             Instructor: {instructor}
           </p>
         </div>
+
+        <Link
+          href={`/courses/${slug}`}
+          className="mt-5 inline-block rounded-lg bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800"
+        >
+          View Course
+        </Link>
+
       </div>
     </article>
   );
