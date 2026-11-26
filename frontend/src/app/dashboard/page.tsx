@@ -90,7 +90,7 @@ export default function DashboardPage() {
         </h1>
 
         <p className="mt-3 text-slate-600">
-          You're signed in to EduLearn LMS.
+            You&apos;re signed in to EduLearn LMS.
         </p>
 
         <div className="mt-8 rounded-xl bg-indigo-50 p-6">
