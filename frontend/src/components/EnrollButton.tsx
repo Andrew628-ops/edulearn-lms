@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { getCurrentUser } from "@/lib/auth";
+import CourseProgress from "@/components/CourseProgress";
 
 type EnrollmentState =
   | "checking"
@@ -162,13 +163,22 @@ export default function EnrollButton({ slug }: Props) {
     return <p>Only student accounts can enroll.</p>;
   }
 
-  if (state === "enrolled") {
-    return (
-      <p role="status" className="font-semibold text-green-200">
-        You are enrolled in this course!
-      </p>
-    );
-  }
+  
+    if (state === "enrolled") {
+      return (
+        <div className="space-y-5">
+          <p
+            role="status"
+            className="font-semibold text-green-200"
+          >
+            You are enrolled in this course!
+          </p>
+    
+          <CourseProgress slug={slug} />
+        </div>
+      );
+    }
+
 
   if (state === "error") {
     return <p role="alert" className="text-red-200">{error}</p>;
