@@ -1,6 +1,6 @@
 
 from django.contrib import admin
-from .models import Course, Module, Lesson, Enrollment
+from .models import Course, Module, Lesson, Enrollment, LessonProgress
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
@@ -40,3 +40,19 @@ class EnrollmentAdmin(admin.ModelAdmin):
         "student__username",
         "course__title",
     )
+
+
+@admin.register(LessonProgress)
+class LessonProgressAdmin(admin.ModelAdmin):
+    list_display = (
+        "student",
+        "lesson",
+        "completed_at",
+    )
+
+    search_fields = (
+        "student__username",
+        "lesson__title",
+    )
+
+    list_filter = ("completed_at",)
