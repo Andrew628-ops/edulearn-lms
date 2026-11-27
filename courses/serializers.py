@@ -74,3 +74,34 @@ class CourseDetailSerializer(serializers.ModelSerializer):
             "status",
             "modules",
         ]
+
+
+class LessonContentSerializer(serializers.ModelSerializer):
+    module_title = serializers.CharField(
+        source="module.title",
+        read_only=True,
+    )
+
+    course_title = serializers.CharField(
+        source="module.course.title",
+        read_only=True,
+    )
+
+    course_slug = serializers.CharField(
+        source="module.course.slug",
+        read_only=True,
+    )
+
+    class Meta:
+        model = Lesson
+
+        fields = [
+            "id",
+            "title",
+            "content",
+            "video_url",
+            "position",
+            "module_title",
+            "course_title",
+            "course_slug",
+        ]
